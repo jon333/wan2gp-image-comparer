@@ -20,3 +20,5 @@ Load a reference image, generate an edit, and open the edited image in the outpu
 | **Slide** | Move your mouse left or right across the preview. The divider follows your pointer, showing the edit on the left and the original on the right. |
 | **A** | Show only the edited image. |
 | **B** | Show only the original reference. |
+
+Inspired by the Ausboss Image Comparer.
