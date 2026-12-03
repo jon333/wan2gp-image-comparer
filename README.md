@@ -2,6 +2,21 @@
 
 Compare an edited image with its original reference directly in the Wan2GP output preview. Move your mouse across the image to see what changed. The comparer works in both the regular preview and fullscreen.
 
+## Screenshots
+
+**Slide mode — edited image on the left, original on the right.**
+<img width="884" height="525" alt="Slide" src="https://github.com/user-attachments/assets/97b74c5d-0deb-4879-bdad-65d94e049773" />
+
+**A — Edited image.**
+<img width="884" height="525" alt="A" src="https://github.com/user-attachments/assets/48a6ed12-d9e8-4b95-b7ec-22aaa8e87b2c" />
+
+**B — Original reference image.**
+<img width="884" height="525" alt="B" src="https://github.com/user-attachments/assets/18c94b39-0aa4-44fc-86d7-5be9b8a4482a" />
+
+**Fullscreen.**
+<img width="1919" height="1199" alt="Full screen" src="https://github.com/user-attachments/assets/0d66482d-6539-4ba9-859c-ce5dc9b15864" />
+
+
 ## Installation
 
 1. On this GitHub page, click **Code → Download ZIP**.
