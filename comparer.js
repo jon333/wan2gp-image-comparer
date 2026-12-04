@@ -50,10 +50,32 @@
         const hover = box && p.x >= box.left && p.x < box.right && p.y >= box.top && p.y < box.bottom;
         const split = mode === 'Slide' && hover;
         v.layer.hidden = !v.hasImageArea;
-        v.mask.hidden = !(split || mode === 'B');
         if (v.layer.hidden) return;
         const cut = split ? p.x - box.left : 0;
-        v.mask.style.clipPath = 'inset(0 0 0 ' + cut + 'px)';
+        const surface = v.surface, ctx = surface.getContext('2d');
+        const boundary = split ? Math.round(cut * surface.width / box.width) : 0;
+        ctx.fillStyle = '#10151e';
+        ctx.fillRect(0, 0, surface.width, surface.height);
+        function draw(img) {
+            const g = v.geometry;
+            const fit = Math.min(g.width / img.naturalWidth, g.height / img.naturalHeight);
+            const w = img.naturalWidth * fit, h = img.naturalHeight * fit;
+            ctx.drawImage(img, g.x + (g.width-w)/2, g.y + (g.height-h)/2, w, h);
+        }
+        ctx.save();
+        ctx.scale(surface.width/v.geometry.visibleWidth, surface.height/v.geometry.visibleHeight);
+        draw(mode === 'B' ? v.before : v.edited);
+        ctx.restore();
+        if (split) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(boundary, 0, surface.width-boundary, surface.height);
+            ctx.clip();
+            ctx.fillRect(0, 0, surface.width, surface.height);
+            ctx.scale(surface.width/v.geometry.visibleWidth, surface.height/v.geometry.visibleHeight);
+            draw(v.before);
+            ctx.restore();
+        }
         v.line.hidden = !split;
         v.line.style.left = cut + 'px';
     }
@@ -65,15 +87,14 @@
         const layer = element('div', 'position:absolute;overflow:hidden;pointer-events:none;z-index:10;background:#10151e');
         const before = element('img', 'position:absolute;max-width:none;max-height:none;object-fit:contain;pointer-events:none');
         const edited = before.cloneNode(false);
-        const mask = element('div', 'position:absolute;inset:0;overflow:hidden;background:#10151e;pointer-events:none');
+        const surface = element('canvas', 'display:block;width:100%;height:100%');
         const line = element('div', 'position:absolute;top:0;bottom:0;width:2px;background:#29beb4');
         layer.hidden = true;
-        mask.append(before,line);
-        layer.append(edited,mask);
+        layer.append(surface,line);
         host.append(layer,bar);
         const events = new AbortController();
         const resize = new ResizeObserver(schedule);
-        const v = {image, viewport, host, bar, size, layer, before, line, resize, events, edited, mask, hasImageArea:false, pointer:null};
+        const v = {image, viewport, host, bar, size, layer, before, line, resize, events, edited, surface, hasImageArea:false, pointer:null};
         for (const label of ['Slide','A','B']) {
             const button = element('button', 'border:0;border-radius:4px;padding:3px 7px;color:white;cursor:pointer');
             button.type = 'button';
@@ -127,10 +148,11 @@
         const w = Math.min(x + width, vp.right) - left, h = Math.min(y + height, vp.bottom) - top;
         if (w <= 0 || h <= 0) return;
         Object.assign(layer.style, {left:left-parent.left-host.clientLeft+'px', top:top-parent.top-host.clientTop+'px', width:w+'px', height:h+'px'});
-        // Both full-resolution images share the same box and browser fitting rules.
-        const imageBox = {left:rect.left-left+'px', top:rect.top-top+'px', width:rect.width+'px', height:rect.height+'px'};
-        Object.assign(edited.style, imageBox);
-        Object.assign(before.style, imageBox);
+        view.geometry = {x:rect.left-left, y:rect.top-top, width:rect.width, height:rect.height, visibleWidth:w, visibleHeight:h};
+        const pixelRatio = window.devicePixelRatio || 1;
+        const pxWidth = Math.max(1, Math.round(w*pixelRatio)), pxHeight = Math.max(1, Math.round(h*pixelRatio));
+        if (view.surface.width !== pxWidth) view.surface.width = pxWidth;
+        if (view.surface.height !== pxHeight) view.surface.height = pxHeight;
         view.hasImageArea = true;
         layer.hidden = false;
         paint(view);

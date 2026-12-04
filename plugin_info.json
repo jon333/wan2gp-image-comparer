@@ -1,9 +1,7 @@
 {
   "name": "Image Comparer",
   "author": "jon333",
-  "version": "1.2.2",
-  "description": "Compare the first current reference with the selected output in preview or fullscreen."
+  "version": "1.2.4",
+  "description": "Compare the first current reference with the selected output in preview or fullscreen.",
+  "type": ["extension"]
 }
-
-
-
